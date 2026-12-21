@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warehouse Management System</title>
+</head>
+<body>
+    <h1>Warehouse Management System</h1>
+    <p id="status" role="status">Loading...</p>
+
+    <section>
+        <h2>Categories</h2>
+        <form id="category-form">
+            <input type="hidden" name="id">
+            <label>Name <input name="categoryName" required></label>
+            <label>Description <input name="description"></label>
+            <button type="submit">Save category</button>
+            <button type="button" data-reset="category-form">Clear</button>
+        </form>
+        <button type="button" data-refresh="categories">Refresh</button>
+        <table>
+            <thead><tr><th>ID</th><th>Name</th><th>Description</th><th>Actions</th></tr></thead>
+            <tbody id="categories"></tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>Suppliers</h2>
+        <form id="supplier-form">
+            <input type="hidden" name="id">
+            <label>Name <input name="supplierName" required></label>
+            <label>Contact <input name="contactPerson"></label>
+            <label>Email <input name="email" type="email"></label>
+            <label>Phone <input name="phone"></label>
+            <label>Address <input name="address"></label>
+            <button type="submit">Save supplier</button>
+            <button type="button" data-reset="supplier-form">Clear</button>
+        </form>
+        <button type="button" data-refresh="suppliers">Refresh</button>
+        <table>
+            <thead><tr><th>ID</th><th>Name</th><th>Contact</th><th>Email</th><th>Phone</th><th>Actions</th></tr></thead>
+            <tbody id="suppliers"></tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>Products</h2>
+        <form id="product-form">
+            <input type="hidden" name="id">
+            <label>Name <input name="productName" required></label>
+            <label>SKU <input name="sku" required></label>
+            <label>Description <input name="description"></label>
+            <label>Unit <input name="unitOfMeasure" value="pcs" required></label>
+            <label>Minimum stock <input name="minimumStockLevel" type="number" min="0" value="0" required></label>
+            <label>Category <select name="categoryId" required></select></label>
+            <button type="submit">Save product</button>
+            <button type="button" data-reset="product-form">Clear</button>
+        </form>
+        <button type="button" data-refresh="products">Refresh</button>
+        <table>
+            <thead><tr><th>ID</th><th>Name</th><th>SKU</th><th>Category</th><th>Unit</th><th>Minimum</th><th>Actions</th></tr></thead>
+            <tbody id="products"></tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>Stock</h2>
+        <button type="button" data-refresh="stocks">Refresh stock</button>
+        <table>
+            <thead><tr><th>Product</th><th>SKU</th><th>Quantity</th><th>Last updated</th></tr></thead>
+            <tbody id="stocks"></tbody>
+        </table>
+        <h3>Recent movements</h3>
+        <button type="button" data-refresh="movements">Refresh movements</button>
+        <table>
+            <thead><tr><th>Date</th><th>Product</th><th>Type</th><th>Quantity</th><th>Reference</th><th>User</th></tr></thead>
+            <tbody id="movements"></tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>Goods receipts</h2>
+        <form id="receipt-form">
+            <label>Receipt number <input name="receiptNumber" required></label>
+            <label>Supplier <select name="supplierId" required></select></label>
+            <label>Received by <input name="receivedByUserId" value="system"></label>
+            <label>Product <select name="productId" required></select></label>
+            <label>Quantity <input name="quantity" type="number" min="1" value="1" required></label>
+            <button type="submit">Create pending receipt</button>
+        </form>
+        <button type="button" data-refresh="receipts">Refresh</button>
+        <table>
+            <thead><tr><th>ID</th><th>Number</th><th>Supplier</th><th>Items</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="receipts"></tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>Goods dispatches</h2>
+        <form id="dispatch-form">
+            <label>Dispatch number <input name="dispatchNumber" required></label>
+            <label>Recipient <input name="recipientName" required></label>
+            <label>Address <input name="recipientAddress"></label>
+            <label>Dispatched by <input name="dispatchedByUserId" value="system"></label>
+            <label>Product <select name="productId" required></select></label>
+            <label>Quantity <input name="quantity" type="number" min="1" value="1" required></label>
+            <button type="submit">Create pending dispatch</button>
+        </form>
+        <button type="button" data-refresh="dispatches">Refresh</button>
+        <table>
+            <thead><tr><th>ID</th><th>Number</th><th>Recipient</th><th>Items</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="dispatches"></tbody>
+        </table>
+    </section>
+
+    <script>
+        const status = document.getElementById('status');
+        const cache = { categories: [], suppliers: [], products: [] };
+        const display = (value) => value == null ? '' : String(value);
+        const cell = (value) => {
+            const td = document.createElement('td');
+            td.textContent = display(value);
+            return td;
+        };
+        const button = (text, action, id) => {
+            const element = document.createElement('button');
+            element.type = 'button';
+            element.textContent = text;
+            element.dataset.action = action;
+            element.dataset.id = id;
+            return element;
+        };
+        const row = (body, values, actions = []) => {
+            const tr = document.createElement('tr');
+            values.forEach(value => tr.append(cell(value)));
+            const actionCell = document.createElement('td');
+            actions.forEach(item => actionCell.append(button(item.text, item.action, item.id), ' '));
+            if (actions.length) tr.append(actionCell);
+            body.append(tr);
+        };
+        const setOptions = (selector, values, idField, nameField, label) => {
+            const select = document.querySelector(selector);
+            const previous = select.value;
+            select.replaceChildren();
+            const placeholder = document.createElement('option');
+            placeholder.value = '';
+            placeholder.textContent = label;
+            select.append(placeholder);
+            values.forEach(item => {
+                const option = document.createElement('option');
+                option.value = item[idField];
+                option.textContent = `${item[nameField]} (ID ${item[idField]})`;
+                select.append(option);
+            });
+            if (values.some(item => String(item[idField]) === previous)) select.value = previous;
+        };
+        async function request(url, options = {}) {
+            const response = await fetch(url, {
+                ...options,
+                headers: { 'Content-Type': 'application/json', ...(options.headers || {}) }
+            });
+            if (!response.ok) {
+                const text = await response.text();
+                let message = text || `${response.status} ${response.statusText}`;
+                try {
+                    const parsed = JSON.parse(text);
+                    message = parsed.title || parsed.detail || parsed.message || text;
+                } catch { }
+                throw new Error(message);
+            }
+            if (response.status === 204) return null;
+            return response.json();
+        }
+        async function run(label, action) {
+            status.textContent = `${label}...`;
+            try {
+                await action();
+                status.textContent = `${label}: done`;
+            } catch (error) {
+                status.textContent = `${label} failed: ${error.message}`;
+            }
+        }
+        async function refreshCategories() {
+            cache.categories = await request('/api/categories');
+            const body = document.getElementById('categories');
+            body.replaceChildren();
+            cache.categories.forEach(item => row(body, [item.categoryId, item.categoryName, item.description], [
+                { text: 'Edit', action: 'edit-category', id: item.categoryId },
+                { text: 'Delete', action: 'delete-category', id: item.categoryId }
+            ]));
+            setOptions('#product-form [name="categoryId"]', cache.categories, 'categoryId', 'categoryName', 'Select category');
+        }
+        async function refreshSuppliers() {
+            cache.suppliers = await request('/api/suppliers');
+            const body = document.getElementById('suppliers');
+            body.replaceChildren();
+            cache.suppliers.forEach(item => row(body, [item.supplierId, item.supplierName, item.contactPerson, item.email, item.phone], [
+                { text: 'Edit', action: 'edit-supplier', id: item.supplierId },
+                { text: 'Delete', action: 'delete-supplier', id: item.supplierId }
+            ]));
+            setOptions('#receipt-form [name="supplierId"]', cache.suppliers, 'supplierId', 'supplierName', 'Select supplier');
+        }
+        async function refreshProducts() {
+            cache.products = await request('/api/products');
+            const body = document.getElementById('products');
+            body.replaceChildren();
+            cache.products.forEach(item => row(body, [item.productId, item.productName, item.sku, item.categoryName, item.unitOfMeasure, item.minimumStockLevel], [
+                { text: 'Edit', action: 'edit-product', id: item.productId }
+            ]));
+            setOptions('#receipt-form [name="productId"]', cache.products, 'productId', 'productName', 'Select product');
+            setOptions('#dispatch-form [name="productId"]', cache.products, 'productId', 'productName', 'Select product');
+        }
+        async function refreshStocks() {
+            const values = await request('/api/stocks');
+            const body = document.getElementById('stocks');
+            body.replaceChildren();
+            values.forEach(item => row(body, [item.productName, item.sku, item.quantity, item.lastUpdated]));
+        }
+        async function refreshMovements() {
+            const values = await request('/api/stocks/movements');
+            const body = document.getElementById('movements');
+            body.replaceChildren();
+            values.forEach(item => row(body, [item.movementDate, item.productName, item.movementType, item.quantity, `${item.referenceType} #${item.referenceId}`, item.userId]));
+        }
+        async function refreshReceipts() {
+            const values = await request('/api/receipts');
+            const body = document.getElementById('receipts');
+            body.replaceChildren();
+            values.forEach(item => {
+                const items = (item.items || []).map(detail => `${detail.product?.productName || `Product ${detail.productId}`}: ${detail.quantity}`).join(', ');
+                const actions = item.status === 'Pending' ? [
+                    { text: 'Approve', action: 'approve-receipt', id: item.receiptId },
+                    { text: 'Reject', action: 'reject-receipt', id: item.receiptId }
+                ] : [];
+                row(body, [item.receiptId, item.receiptNumber, item.supplier?.supplierName || item.supplierId, items, item.status], actions);
+            });
+        }
+        async function refreshDispatches() {
+            const values = await request('/api/dispatches');
+            const body = document.getElementById('dispatches');
+            body.replaceChildren();
+            values.forEach(item => {
+                const items = (item.items || []).map(detail => `${detail.product?.productName || `Product ${detail.productId}`}: ${detail.quantity}`).join(', ');
+                const actions = item.status === 'Pending' ? [
+                    { text: 'Approve', action: 'approve-dispatch', id: item.dispatchId },
+                    { text: 'Reject', action: 'reject-dispatch', id: item.dispatchId }
+                ] : [];
+                row(body, [item.dispatchId, item.dispatchNumber, item.recipientName, items, item.status], actions);
+            });
+        }
+        const refreshers = {
+            categories: refreshCategories, suppliers: refreshSuppliers, products: refreshProducts,
+            stocks: refreshStocks, movements: refreshMovements, receipts: refreshReceipts, dispatches: refreshDispatches
+        };
+        function formValues(form) { return Object.fromEntries(new FormData(form).entries()); }
+        function number(value) { return Number(value); }
+        function editForm(formId, item, keys) {
+            const form = document.getElementById(formId);
+            Object.entries(keys).forEach(([field, key]) => form.elements[field].value = item[key] ?? '');
+            form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        document.getElementById('category-form').addEventListener('submit', event => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            run('Saving category', async () => {
+                const value = formValues(form), id = value.id;
+                delete value.id;
+                const url = id ? `/api/categories/${id}` : '/api/categories';
+                await request(url, { method: id ? 'PUT' : 'POST', body: JSON.stringify(value) });
+                form.reset(); form.elements.id.value = '';
+                await refreshCategories();
+            });
+        });
+        document.getElementById('supplier-form').addEventListener('submit', event => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            run('Saving supplier', async () => {
+                const value = formValues(form), id = value.id;
+                delete value.id;
+                const url = id ? `/api/suppliers/${id}` : '/api/suppliers';
+                await request(url, { method: id ? 'PUT' : 'POST', body: JSON.stringify(value) });
+                form.reset(); form.elements.id.value = '';
+                await refreshSuppliers();
+            });
+        });
+        document.getElementById('product-form').addEventListener('submit', event => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            run('Saving product', async () => {
+                const value = formValues(form), id = value.id;
+                delete value.id;
+                value.minimumStockLevel = number(value.minimumStockLevel);
+                value.categoryId = number(value.categoryId);
+                const url = id ? `/api/products/${id}` : '/api/products';
+                await request(url, { method: id ? 'PUT' : 'POST', body: JSON.stringify(value) });
+                form.reset(); form.elements.id.value = '';
+                await refreshProducts(); await refreshStocks();
+            });
+        });
+        document.getElementById('receipt-form').addEventListener('submit', event => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            run('Creating receipt', async () => {
+                const value = formValues(form);
+                await request('/api/receipts', { method: 'POST', body: JSON.stringify({
+                    receiptNumber: value.receiptNumber, supplierId: number(value.supplierId),
+                    receivedByUserId: value.receivedByUserId || 'system',
+                    items: [{ productId: number(value.productId), quantity: number(value.quantity) }]
+                }) });
+                form.reset(); form.elements.receivedByUserId.value = 'system'; form.elements.quantity.value = 1;
+                await refreshReceipts();
+            });
+        });
+        document.getElementById('dispatch-form').addEventListener('submit', event => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            run('Creating dispatch', async () => {
+                const value = formValues(form);
+                await request('/api/dispatches', { method: 'POST', body: JSON.stringify({
+                    dispatchNumber: value.dispatchNumber, recipientName: value.recipientName,
+                    recipientAddress: value.recipientAddress,
+                    dispatchedByUserId: value.dispatchedByUserId || 'system',
+                    items: [{ productId: number(value.productId), quantity: number(value.quantity) }]
+                }) });
+                form.reset(); form.elements.dispatchedByUserId.value = 'system'; form.elements.quantity.value = 1;
+                await refreshDispatches();
+            });
+        });
+        document.addEventListener('click', event => {
+            const target = event.target;
+            if (!(target instanceof HTMLButtonElement)) return;
+            if (target.dataset.refresh) {
+                run(`Refreshing ${target.dataset.refresh}`, refreshers[target.dataset.refresh]);
+                return;
+            }
+            if (target.dataset.reset) {
+                const form = document.getElementById(target.dataset.reset);
+                form.reset(); form.elements.id.value = '';
+                return;
+            }
+            const id = target.dataset.id;
+            const action = target.dataset.action;
+            const findItem = (items, key) => items.find(item => String(item[key]) === id);
+            const operation = async () => {
+                if (action === 'edit-category') editForm('category-form', findItem(cache.categories, 'categoryId'), { id: 'categoryId', categoryName: 'categoryName', description: 'description' });
+                else if (action === 'edit-supplier') editForm('supplier-form', findItem(cache.suppliers, 'supplierId'), { id: 'supplierId', supplierName: 'supplierName', contactPerson: 'contactPerson', email: 'email', phone: 'phone', address: 'address' });
+                else if (action === 'edit-product') editForm('product-form', findItem(cache.products, 'productId'), { id: 'productId', productName: 'productName', sku: 'sku', description: 'description', unitOfMeasure: 'unitOfMeasure', minimumStockLevel: 'minimumStockLevel', categoryId: 'categoryId' });
+                else if (action === 'delete-category' || action === 'delete-supplier') {
+                    if (!confirm('Delete this record?')) return;
+                    const type = action === 'delete-category' ? 'categories' : 'suppliers';
+                    await request(`/api/${type}/${id}`, { method: 'DELETE' });
+                    await refreshers[type]();
+                } else if (action === 'approve-receipt' || action === 'approve-dispatch') {
+                    const type = action === 'approve-receipt' ? 'receipts' : 'dispatches';
+                    await request(`/api/${type}/${id}/approve`, { method: 'POST', body: JSON.stringify('system') });
+                    await refreshers[type](); await refreshStocks(); await refreshMovements();
+                } else if (action === 'reject-receipt' || action === 'reject-dispatch') {
+                    const type = action === 'reject-receipt' ? 'receipts' : 'dispatches';
+                    const reason = prompt('Rejection reason:');
+                    if (reason === null) return;
+                    await request(`/api/${type}/${id}/reject`, { method: 'POST', body: JSON.stringify(reason) });
+                    await refreshers[type]();
+                }
+            };
+            if (action) run('Processing action', operation);
+        });
+        run('Loading WMS data', async () => {
+            await Promise.all([refreshCategories(), refreshSuppliers(), refreshProducts(), refreshStocks(), refreshMovements(), refreshReceipts(), refreshDispatches()]);
+        });
+    </script>
+</body>
+</html>

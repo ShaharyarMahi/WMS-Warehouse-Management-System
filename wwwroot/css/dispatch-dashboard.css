@@ -1,0 +1,197 @@
+* {
+    box-sizing: border-box;
+}
+
+body.dispatch-page {
+    margin: 0;
+    background: #f7f9fc;
+    color: #141b27;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.dispatch-dashboard {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 252px minmax(0, 1fr);
+}
+
+.dispatch-sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 26px 18px;
+    background: #102b49;
+    color: #fff;
+}
+
+.dispatch-brand {
+    display: block;
+    margin: 0 0 25px;
+    padding: 0 10px 24px;
+    border-bottom: 1px solid #72849a;
+    color: inherit;
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.35;
+    text-decoration: none;
+}
+
+.dispatch-nav {
+    display: grid;
+    gap: 5px;
+}
+
+.dispatch-nav a,
+.dispatch-sidebar-bottom button {
+    display: block;
+    padding: 11px 12px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #f4f7fb;
+    cursor: pointer;
+    font: inherit;
+    font-size: 16px;
+    text-align: left;
+    text-decoration: none;
+}
+
+.dispatch-nav a:hover,
+.dispatch-sidebar-bottom button:hover { background: #1d436b; }
+.dispatch-nav a.active { background: #0878ed; }
+
+.dispatch-sidebar-bottom {
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid #72849a;
+}
+
+.dispatch-main { min-width: 0; }
+
+.dispatch-topbar {
+    min-height: 82px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 18px 28px;
+    border-bottom: 1px solid #e1e6ed;
+    background: #fff;
+}
+
+.dispatch-topbar h1 { margin: 0; font-size: clamp(22px, 3vw, 32px); }
+
+.dispatch-user {
+    padding: 10px 14px;
+    border: 1px solid #d6dde7;
+    border-radius: 8px;
+    background: #fff;
+    white-space: nowrap;
+}
+
+.dispatch-content { padding: 24px; }
+.dispatch-status { min-height: 18px; margin: 0 0 12px; color: #526174; font-size: 13px; }
+
+.dispatch-refresh,
+.dispatch-panel-heading > button {
+    padding: 8px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #fff;
+    color: #172335;
+    cursor: pointer;
+    font: inherit;
+}
+
+.dispatch-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin: 17px 0 22px;
+}
+
+.dispatch-stat { min-height: 116px; padding: 18px 20px; border: 1px solid; border-radius: 10px; }
+.dispatch-stat h2 { margin: 0 0 12px; font-size: 18px; }
+.dispatch-stat strong { display: block; font-size: 32px; }
+.dispatch-stat-blue { border-color: #b7d9ff; background: #e3f1ff; }
+.dispatch-stat-green { border-color: #b6efc0; background: #e5fbe8; }
+.dispatch-stat-yellow { border-color: #ffe29a; background: #fff5d8; }
+.dispatch-stat-red { border-color: #ffc1c1; background: #ffe6e6; }
+
+.dispatch-overview-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 18px;
+    margin-bottom: 20px;
+}
+
+.dispatch-panel {
+    min-width: 0;
+    padding: 17px;
+    border: 1px solid #dfe4eb;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 2px 6px rgb(15 23 42 / 5%);
+}
+
+.dispatch-section { margin-top: 18px; }
+.dispatch-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.dispatch-panel-heading h2 { margin: 0; font-size: 21px; }
+.dispatch-panel-heading a { color: #135bb5; font-size: 14px; text-decoration: none; }
+.dispatch-panel-heading a:hover { text-decoration: underline; }
+.dispatch-help { margin: 0 0 14px; color: #526174; font-size: 14px; line-height: 1.5; }
+
+.dispatch-table-wrap { overflow-x: auto; }
+.dispatch-table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+.dispatch-table th,
+.dispatch-table td { padding: 10px 9px; border-bottom: 1px solid #e4e8ee; text-align: left; vertical-align: middle; }
+.dispatch-table th { background: #f0f3f7; font-size: 14px; }
+.dispatch-table th:first-child { border-radius: 5px 0 0 5px; }
+.dispatch-table th:last-child { border-radius: 0 5px 5px 0; }
+.dispatch-empty { padding: 14px 8px; color: #64748b; text-align: center !important; }
+
+.dispatch-badge { display: inline-block; padding: 4px 9px; border-radius: 7px; font-size: 13px; font-weight: 700; }
+.dispatch-badge-approved { background: #dcfce3; color: #14532d; }
+.dispatch-badge-pending { background: #fff1c2; color: #714d00; }
+.dispatch-badge-rejected { background: #ffe0e0; color: #991b1b; }
+
+.dispatch-form {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(170px, 1fr));
+    align-items: end;
+    gap: 14px;
+}
+
+.dispatch-form label { display: grid; gap: 6px; color: #334155; font-size: 14px; font-weight: 600; }
+.dispatch-form input,
+.dispatch-form select { width: 100%; min-height: 42px; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; color: #172335; font: inherit; font-weight: 400; }
+.dispatch-form input:focus,
+.dispatch-form select:focus { border-color: #0878ed; outline: 2px solid #0878ed33; }
+.dispatch-form-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.dispatch-form-actions button { min-height: 42px; padding: 9px 13px; border: 0; border-radius: 6px; background: #0878ed; color: #fff; cursor: pointer; font: inherit; font-weight: 700; }
+.dispatch-form-actions button:hover { background: #0668cf; }
+.dispatch-form-actions button.secondary { border: 1px solid #cbd5e1; background: #fff; color: #334155; }
+.dispatch-report-summary { color: #334155; line-height: 1.6; }
+
+@media (max-width: 1100px) {
+    .dispatch-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dispatch-overview-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 720px) {
+    .dispatch-dashboard { grid-template-columns: 1fr; }
+    .dispatch-sidebar { position: static; height: auto; padding: 14px; }
+    .dispatch-brand { margin-bottom: 12px; padding-bottom: 12px; }
+    .dispatch-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dispatch-content { padding: 16px; }
+    .dispatch-topbar { min-height: 68px; padding: 14px 16px; }
+    .dispatch-user { display: none; }
+    .dispatch-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 440px) {
+    .dispatch-stats,
+    .dispatch-form { grid-template-columns: 1fr; }
+}

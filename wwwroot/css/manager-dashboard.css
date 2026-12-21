@@ -1,0 +1,258 @@
+* {
+    box-sizing: border-box;
+}
+
+body:has(.manager-dashboard) {
+    margin: 0;
+    background: #f7f9fc;
+    color: #141b27;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.manager-dashboard {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 252px minmax(0, 1fr);
+}
+
+.manager-sidebar {
+    padding: 26px 18px;
+    background: #102b49;
+    color: #fff;
+}
+
+.manager-brand {
+    margin: 0 0 25px;
+    padding: 0 10px 24px;
+    border-bottom: 1px solid #72849a;
+    font-size: 21px;
+    line-height: 1.35;
+}
+
+.manager-nav {
+    display: grid;
+    gap: 5px;
+}
+
+.manager-nav a,
+.manager-logout {
+    display: block;
+    padding: 11px 12px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #f4f7fb;
+    cursor: pointer;
+    font: inherit;
+    font-size: 16px;
+    text-align: left;
+    text-decoration: none;
+}
+
+.manager-nav a:hover,
+.manager-logout:hover {
+    background: #1d436b;
+}
+
+.manager-nav .active {
+    background: #0878ed;
+}
+
+.manager-logout-wrap {
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid #72849a;
+}
+
+.manager-main {
+    min-width: 0;
+}
+
+.manager-topbar {
+    min-height: 82px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 18px 28px;
+    border-bottom: 1px solid #e1e6ed;
+    background: #fff;
+}
+
+.manager-topbar h1 {
+    margin: 0;
+    font-size: clamp(22px, 3vw, 32px);
+}
+
+.manager-user {
+    padding: 10px 14px;
+    border: 1px solid #d6dde7;
+    border-radius: 8px;
+    background: #fff;
+    white-space: nowrap;
+}
+
+.manager-content {
+    padding: 26px;
+}
+
+.manager-status {
+    min-height: 20px;
+    margin: 0 0 16px;
+    color: #526174;
+    font-size: 13px;
+}
+
+.manager-refresh {
+    padding: 8px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #fff;
+    cursor: pointer;
+}
+
+.manager-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.manager-stat {
+    min-height: 116px;
+    padding: 18px 20px;
+    border: 1px solid;
+    border-radius: 10px;
+}
+
+.manager-stat h2 {
+    margin: 0 0 12px;
+    font-size: 18px;
+}
+
+.manager-stat strong {
+    display: block;
+    font-size: 32px;
+}
+
+.manager-stat-blue { border-color: #b7d9ff; background: #e3f1ff; }
+.manager-stat-green { border-color: #b6efc0; background: #e5fbe8; }
+.manager-stat-yellow { border-color: #ffe29a; background: #fff5d8; }
+.manager-stat-red { border-color: #ffc1c1; background: #ffe6e6; }
+
+.manager-panels {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(300px, .95fr);
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.manager-panel {
+    min-width: 0;
+    padding: 17px;
+    border: 1px solid #dfe4eb;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 2px 6px rgb(15 23 42 / 5%);
+}
+
+.manager-panel h2 {
+    margin: 0 0 15px;
+    font-size: 21px;
+}
+
+.manager-table-wrap {
+    overflow-x: auto;
+}
+
+.manager-table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+}
+
+.manager-table th,
+.manager-table td {
+    padding: 10px 9px;
+    border-bottom: 1px solid #e4e8ee;
+    text-align: left;
+}
+
+.manager-table th {
+    background: #f0f3f7;
+    font-size: 14px;
+}
+
+.manager-table th:first-child { border-radius: 5px 0 0 5px; }
+.manager-table th:last-child { border-radius: 0 5px 5px 0; }
+
+.movement-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 7px;
+}
+
+.movement-in { background: #dcfce3; color: #14532d; }
+.movement-out { background: #ffe0e0; color: #991b1b; }
+.low-stock-quantity { color: #c62828; font-weight: 700; }
+
+.manager-table .action-button {
+    margin: 2px 4px 2px 0;
+    padding: 6px 9px;
+    border: 0;
+    border-radius: 5px;
+    background: #e8f1ff;
+    color: #135bb5;
+    cursor: pointer;
+}
+
+.manager-table .action-button:hover { background: #d3e5ff; }
+.manager-empty { padding: 14px 8px; color: #64748b; text-align: center !important; }
+.manager-success { margin: 0 0 18px; padding: 12px 14px; border: 1px solid #a7e2b2; border-radius: 7px; background: #e8f8eb; color: #14532d; }
+
+.password-page {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+}
+
+.password-panel {
+    width: min(100%, 520px);
+    padding: 28px;
+    border: 1px solid #dfe4eb;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 2px 6px rgb(15 23 42 / 5%);
+}
+
+.password-panel h1 { margin: 20px 0 8px; font-size: 26px; }
+.password-panel > p { color: #526174; line-height: 1.5; }
+.password-back { color: #135bb5; text-decoration: none; }
+.password-panel label { display: block; margin: 18px 0 6px; font-weight: 700; }
+.password-panel input { width: 100%; min-height: 42px; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 6px; font: inherit; }
+.password-panel input:focus { border-color: #0878ed; outline: 2px solid #0878ed33; }
+.password-panel .password-hint { margin: 7px 0 0; font-size: 13px; }
+.password-submit { width: 100%; margin-top: 22px; padding: 11px; border: 0; border-radius: 6px; background: #0878ed; color: #fff; cursor: pointer; font: inherit; font-weight: 700; }
+.password-submit:hover { background: #0668cf; }
+.password-errors { color: #b42318; }
+.password-errors ul { margin: 12px 0; padding-left: 20px; }
+
+@media (max-width: 1050px) {
+    .manager-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .manager-panels { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 700px) {
+    .manager-dashboard { grid-template-columns: 1fr; }
+    .manager-sidebar { padding: 14px; }
+    .manager-brand { margin-bottom: 12px; padding-bottom: 12px; }
+    .manager-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .manager-content { padding: 16px; }
+    .manager-topbar { min-height: 68px; padding: 14px 16px; }
+    .manager-user { display: none; }
+}
+
+@media (max-width: 420px) {
+    .manager-stats { grid-template-columns: 1fr; }
+}
