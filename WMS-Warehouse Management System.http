@@ -1,0 +1,16 @@
+@WMS_Warehouse_Management_System_HostAddress = http://localhost:5018
+
+GET {{WMS_Warehouse_Management_System_HostAddress}}/
+Accept: application/json
+
+###
+
+GET {{WMS_Warehouse_Management_System_HostAddress}}/api/categories
+Accept: application/json
+
+###
+
+GET {{WMS_Warehouse_Management_System_HostAddress}}/db-test
+Accept: application/json
+
+###
