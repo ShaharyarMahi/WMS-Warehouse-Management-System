@@ -1,0 +1,140 @@
+@{
+	Layout = null;
+	var roleCount = ViewData["RoleCount"] ?? 0;
+}
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Admin Dashboard - Warehouse Management System</title>
+	<link rel="stylesheet" href="/css/admin-dashboard.css?v=4" />
+</head>
+<body class="admin-page">
+	<div class="admin-dashboard" id="admin-dashboard" data-role-count="@roleCount">
+		<aside class="admin-sidebar">
+			<a class="admin-brand" href="/admin">Warehouse<br />Management System</a>
+			<nav class="admin-nav" aria-label="Admin navigation">
+				<a href="/admin">Dashboard</a>
+				<a href="#users">Users</a>
+				<a href="/admin/users#roles">Roles &amp; Permissions</a>
+				<a href="#products-section">Products</a>
+				<a href="#categories-section">Categories</a>
+				<a href="#suppliers-section">Suppliers</a>
+				<a href="#stock-movements">Reports</a>
+				<a href="/admin/users">User Management</a>
+			</nav>
+			<div class="admin-sidebar-bottom">
+				<form method="post" action="/account/logout">
+					@Html.AntiForgeryToken()
+					<button type="submit">Logout</button>
+				</form>
+			</div>
+		</aside>
+
+		<main class="admin-main">
+			<header class="admin-topbar">
+				<h1>Admin Dashboard</h1>
+				<div class="admin-account">@User.Identity?.Name <span>Admin</span></div>
+			</header>
+
+			<div class="admin-content">
+				<p id="status" class="admin-status" role="status">Loading dashboard...</p>
+				<button class="admin-refresh" type="button" id="admin-refresh">Refresh dashboard</button>
+
+				<section class="admin-stat-grid" aria-label="System summary">
+					<article class="admin-stat admin-stat-blue"><h2>Total Users</h2><strong id="admin-total-users">—</strong></article>
+					<article class="admin-stat admin-stat-green"><h2>Total Roles</h2><strong id="admin-total-roles">4</strong></article>
+					<article class="admin-stat admin-stat-yellow"><h2>Total Products</h2><strong id="admin-total-products">—</strong></article>
+					<article class="admin-stat admin-stat-red"><h2>Total Stock</h2><strong id="admin-total-stock">—</strong></article>
+				</section>
+
+				<section class="admin-overview-grid">
+					<article class="admin-panel" id="users">
+						<div class="admin-panel-heading"><h2>System Users</h2><a href="/admin/users">Manage users</a></div>
+						<div class="admin-table-wrap"><table class="admin-table">
+							<thead><tr><th>No.</th><th>Name</th><th>Role</th><th>Status</th></tr></thead>
+							<tbody id="admin-users"></tbody>
+						</table></div>
+					</article>
+					<article class="admin-panel" id="activity">
+						<div class="admin-panel-heading"><h2>Recent Activities</h2><a href="#stock-movements">All movements</a></div>
+						<div class="admin-table-wrap"><table class="admin-table">
+							<thead><tr><th>No.</th><th>Activity</th><th>User</th><th>Date</th></tr></thead>
+							<tbody id="admin-activities"></tbody>
+						</table></div>
+					</article>
+				</section>
+
+				<section class="admin-panel admin-management-panel" id="categories-section">
+					<div class="admin-panel-heading"><h2>Categories</h2></div>
+					<form id="category-form" class="admin-form">
+						<input type="hidden" name="id" />
+						<label>Name <input name="categoryName" required /></label>
+						<label>Description <input name="description" /></label>
+						<div class="admin-form-actions"><button type="submit">Save category</button><button type="reset" class="secondary">Clear</button></div>
+					</form>
+					<div class="admin-table-wrap"><table class="admin-table">
+						<thead><tr><th>ID</th><th>Name</th><th>Description</th><th>Actions</th></tr></thead>
+						<tbody id="categories"></tbody>
+					</table></div>
+				</section>
+
+				<section class="admin-panel admin-management-panel" id="suppliers-section">
+					<div class="admin-panel-heading"><h2>Suppliers</h2></div>
+					<form id="supplier-form" class="admin-form">
+						<input type="hidden" name="id" />
+						<label>Name <input name="supplierName" required /></label>
+						<label>Contact <input name="contactPerson" /></label>
+						<label>Email <input name="email" type="email" /></label>
+						<label>Phone <input name="phone" /></label>
+						<label>Address <input name="address" /></label>
+						<div class="admin-form-actions"><button type="submit">Save supplier</button><button type="reset" class="secondary">Clear</button></div>
+					</form>
+					<div class="admin-table-wrap"><table class="admin-table">
+						<thead><tr><th>ID</th><th>Name</th><th>Contact</th><th>Email</th><th>Phone</th><th>Actions</th></tr></thead>
+						<tbody id="suppliers"></tbody>
+					</table></div>
+				</section>
+
+				<section class="admin-panel admin-management-panel" id="products-section">
+					<div class="admin-panel-heading"><h2>Products</h2></div>
+					<form id="product-form" class="admin-form">
+						<input type="hidden" name="id" />
+						<label>Name <input name="productName" required /></label>
+						<label>SKU <input name="sku" required /></label>
+						<label>Description <input name="description" /></label>
+						<label>Unit <input name="unitOfMeasure" value="pcs" required /></label>
+						<label>Minimum stock <input name="minimumStockLevel" type="number" min="0" value="0" required /></label>
+						<label>Category <select name="categoryId" required></select></label>
+						<div class="admin-form-actions"><button type="submit">Save product</button><button type="reset" class="secondary">Clear</button></div>
+					</form>
+					<div class="admin-table-wrap"><table class="admin-table">
+						<thead><tr><th>ID</th><th>Name</th><th>SKU</th><th>Category</th><th>Unit</th><th>Minimum</th><th>Actions</th></tr></thead>
+						<tbody id="products"></tbody>
+					</table></div>
+				</section>
+
+				<section class="admin-panel admin-management-panel" id="stock">
+					<div class="admin-panel-heading"><h2>Current Stock</h2><button type="button" data-refresh="stocks">Refresh stock</button></div>
+					<div class="admin-table-wrap"><table class="admin-table">
+						<thead><tr><th>Product</th><th>SKU</th><th>Quantity</th><th>Last updated</th></tr></thead>
+						<tbody id="stocks"></tbody>
+					</table></div>
+				</section>
+
+				<section class="admin-panel admin-management-panel" id="stock-movements">
+					<div class="admin-panel-heading"><h2>Stock Movements</h2><button type="button" data-refresh="movements">Refresh movements</button></div>
+					<div class="admin-table-wrap"><table class="admin-table">
+						<thead><tr><th>Date</th><th>Product</th><th>Movement</th><th>Quantity</th><th>Reference</th><th>User</th></tr></thead>
+						<tbody id="movements"></tbody>
+					</table></div>
+				</section>
+			</div>
+		</main>
+	</div>
+	<script src="/js/wms.js" defer></script>
+	<script src="/js/admin-dashboard.js" defer></script>
+	<script src="/js/admin-navigation.js" defer></script>
+</body>
+</html>

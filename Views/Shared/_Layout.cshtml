@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Warehouse Management System</title>
+</head>
+<body>
+	<header>
+		<h1>Warehouse Management System</h1>
+		<nav>
+			<a href="/">Home</a>
+			@if (User.IsInRole("Admin"))
+			{
+				@: | <a href="/admin">Admin</a>
+			}
+			@if (User.IsInRole("Manager"))
+			{
+				@: | <a href="/manager">Manager</a>
+			}
+			@if (User.IsInRole("Receiving Officer"))
+			{
+				@: | <a href="/receiving-officer">Receiving Officer</a>
+			}
+			@if (User.IsInRole("Dispatch Officer"))
+			{
+				@: | <a href="/dispatch-officer">Dispatch Officer</a>
+			}
+			@if (User.Identity?.IsAuthenticated == true)
+			{
+				@: | <a href="/account/change-password">Change password</a>
+				<form method="post" action="/account/logout" style="display:inline">
+					@Html.AntiForgeryToken()
+					<button type="submit">Sign out (@User.Identity.Name)</button>
+				</form>
+			}
+			else
+			{
+				@: | <a href="/account/login">Sign in</a>
+			}
+		</nav>
+		<p id="status" role="status">Ready</p>
+	</header>
+	<main>
+		@RenderBody()
+	</main>
+	<script src="/js/wms.js" defer></script>
+</body>
+</html>

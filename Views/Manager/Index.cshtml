@@ -1,0 +1,220 @@
+@{
+	Layout = null;
+	var isPreview = ViewData["PreviewMode"] as bool? == true;
+}
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Warehouse Manager Dashboard</title>
+	<link rel="stylesheet" href="/css/manager-dashboard.css" />
+</head>
+<body>
+	<div class="manager-dashboard" id="manager-dashboard">
+		<aside class="manager-sidebar">
+			<h1 class="manager-brand">Warehouse<br />Management System</h1>
+			<nav class="manager-nav" aria-label="Manager navigation">
+				<a class="active" href="@(isPreview ? "/manager-preview" : "/manager")">Dashboard</a>
+				<a href="@(isPreview ? "/manager-preview#products" : "/manager#products")">Products</a>
+				<a href="@(isPreview ? "/manager-preview#categories" : "/manager#categories")">Categories</a>
+				<a href="@(isPreview ? "/manager-preview#suppliers" : "/manager#suppliers")">Suppliers</a>
+				<a href="@(isPreview ? "/manager-preview#goods-receipts" : "/manager#goods-receipts")">Goods Receipt</a>
+				<a href="@(isPreview ? "/manager-preview#goods-dispatches" : "/manager#goods-dispatches")">Goods Dispatch</a>
+				<a href="@(isPreview ? "/manager-preview#stock" : "/manager#stock")">Stock</a>
+				<a href="@(isPreview ? "/manager-preview#stock-movements" : "/manager#stock-movements")">Stock Movement</a>
+				<a href="@(isPreview ? "/manager-preview#stock-movements" : "/manager#stock-movements")">Reports</a>
+				@if (!isPreview)
+				{
+					<a href="/manager/change-password">Change Password</a>
+				}
+			</nav>
+			<div class="manager-logout-wrap">
+				@if (isPreview)
+				{
+					<a class="manager-logout" href="/account/login">Back to Login</a>
+				}
+				else
+				{
+					<form method="post" action="/account/logout">
+						@Html.AntiForgeryToken()
+						<button class="manager-logout" type="submit">Logout</button>
+					</form>
+				}
+			</div>
+		</aside>
+
+		<main class="manager-main">
+			<header class="manager-topbar">
+				<h1>Warehouse Manager Dashboard</h1>
+				<span class="manager-user">@(isPreview ? "Design Preview" : "Warehouse Manager")</span>
+			</header>
+
+			<div class="manager-content">
+				@if (!isPreview && TempData["PasswordChangeSuccess"] is string passwordChangeSuccess)
+				{
+					<p class="manager-success" role="status">@passwordChangeSuccess</p>
+				}
+				@if (isPreview)
+				{
+					<p class="manager-status" role="status">Design preview — example content only; live warehouse data requires Manager sign-in.</p>
+				}
+				else
+				{
+					<p id="status" class="manager-status" role="status">Loading dashboard...</p>
+					<button class="manager-refresh" type="button" data-refresh="managerDashboard">Refresh dashboard</button>
+				}
+
+				<section class="manager-stats" aria-label="Warehouse summary">
+					<article class="manager-stat manager-stat-blue">
+						<h2>Total Products</h2>
+						<strong id="manager-total-products">@(isPreview ? "128" : "—")</strong>
+					</article>
+					<article class="manager-stat manager-stat-green">
+						<h2>Total Stock</h2>
+						<strong id="manager-total-stock">@(isPreview ? "4,820" : "—")</strong>
+					</article>
+					<article class="manager-stat manager-stat-yellow">
+						<h2>Goods Received</h2>
+						<strong id="manager-goods-received">@(isPreview ? "735" : "—")</strong>
+					</article>
+					<article class="manager-stat manager-stat-red">
+						<h2>Goods Dispatched</h2>
+						<strong id="manager-goods-dispatched">@(isPreview ? "412" : "—")</strong>
+					</article>
+				</section>
+
+				<section class="manager-panels">
+					<article class="manager-panel" id="stock-movements">
+						<h2>Recent Stock Movements</h2>
+						<div class="manager-table-wrap">
+							<table class="manager-table">
+								<thead><tr><th>No.</th><th>Product</th><th>Type</th><th>Quantity</th><th>Date</th></tr></thead>
+								<tbody id="manager-recent-movements">
+									@if (isPreview)
+								{
+									<tr><td>1</td><td>Storage Box</td><td><span class="movement-badge movement-in">Received</span></td><td>40</td><td>Today</td></tr>
+									<tr><td>2</td><td>Packing Tape</td><td><span class="movement-badge movement-out">Dispatched</span></td><td>12</td><td>Yesterday</td></tr>
+								}
+							</tbody>
+							</table>
+						</div>
+					</article>
+					<article class="manager-panel">
+						<h2>Low Stock Items</h2>
+						<div class="manager-table-wrap">
+							<table class="manager-table">
+								<thead><tr><th>Product</th><th>Stock</th><th>Threshold</th></tr></thead>
+								<tbody id="manager-low-stock">
+									@if (isPreview)
+								{
+									<tr><td>Packing Tape</td><td class="low-stock-quantity">8</td><td>20</td></tr>
+									<tr><td>Labels</td><td class="low-stock-quantity">5</td><td>15</td></tr>
+								}
+							</tbody>
+							</table>
+						</div>
+					</article>
+				</section>
+
+				<section class="manager-panel" id="goods-receipts">
+					<h2>Goods Receipt Approvals</h2>
+					<div class="manager-table-wrap">
+						<table class="manager-table">
+							<thead><tr><th>Receipt</th><th>Supplier</th><th>Items</th><th>Status</th><th>Actions</th></tr></thead>
+							<tbody id="manager-pending-receipts">
+								@if (isPreview)
+								{
+									<tr><td>GR-2026-014</td><td>North Supply Co.</td><td>Storage Box: 40</td><td>Pending</td><td>Preview only</td></tr>
+								}
+							</tbody>
+						</table>
+					</div>
+				</section>
+
+				<section class="manager-panel" id="goods-dispatches" style="margin-top:18px">
+					<h2>Goods Dispatch Approvals</h2>
+					<div class="manager-table-wrap">
+						<table class="manager-table">
+							<thead><tr><th>Dispatch</th><th>Recipient</th><th>Items</th><th>Status</th><th>Actions</th></tr></thead>
+							<tbody id="manager-pending-dispatches">
+								@if (isPreview)
+								{
+									<tr><td>GD-2026-008</td><td>Central Outlet</td><td>Packing Tape: 12</td><td>Pending</td><td>Preview only</td></tr>
+								}
+							</tbody>
+						</table>
+					</div>
+				</section>
+
+				<section class="manager-panel" id="products" style="margin-top:18px">
+					<h2>Products</h2>
+					<div class="manager-table-wrap">
+						<table class="manager-table">
+							<thead><tr><th>Product</th><th>SKU</th><th>Category</th><th>Unit</th><th>Minimum Stock</th></tr></thead>
+							<tbody id="manager-products">
+								@if (isPreview)
+								{
+									<tr><td>Storage Box</td><td>BOX-001</td><td>Packaging</td><td>Piece</td><td>25</td></tr>
+									<tr><td>Packing Tape</td><td>TAPE-004</td><td>Supplies</td><td>Roll</td><td>20</td></tr>
+								}
+							</tbody>
+						</table>
+					</div>
+				</section>
+
+				<section class="manager-panel" id="stock" style="margin-top:18px">
+					<h2>Current Stock</h2>
+					<div class="manager-table-wrap">
+						<table class="manager-table">
+							<thead><tr><th>Product</th><th>SKU</th><th>Quantity</th><th>Last Updated</th></tr></thead>
+							<tbody id="manager-stock">
+								@if (isPreview)
+								{
+									<tr><td>Storage Box</td><td>BOX-001</td><td>120</td><td>Today</td></tr>
+									<tr><td>Packing Tape</td><td>TAPE-004</td><td>8</td><td>Yesterday</td></tr>
+								}
+							</tbody>
+						</table>
+					</div>
+				</section>
+
+				<section class="manager-panel" id="categories" style="margin-top:18px">
+					<h2>Categories</h2>
+					<div class="manager-table-wrap">
+						<table class="manager-table">
+							<thead><tr><th>Category</th><th>Description</th></tr></thead>
+							<tbody id="manager-categories">
+								@if (isPreview)
+								{
+									<tr><td>Packaging</td><td>Boxes and packing materials</td></tr>
+									<tr><td>Supplies</td><td>General warehouse supplies</td></tr>
+								}
+							</tbody>
+						</table>
+					</div>
+				</section>
+
+				<section class="manager-panel" id="suppliers" style="margin-top:18px">
+					<h2>Suppliers</h2>
+					<div class="manager-table-wrap">
+						<table class="manager-table">
+							<thead><tr><th>Supplier</th><th>Contact</th><th>Email</th><th>Phone</th></tr></thead>
+							<tbody id="manager-suppliers">
+								@if (isPreview)
+								{
+									<tr><td>North Supply Co.</td><td>Rahim Ahmed</td><td>supplier@example.com</td><td>01XXXXXXXXX</td></tr>
+								}
+							</tbody>
+						</table>
+					</div>
+				</section>
+			</div>
+		</main>
+	</div>
+	@if (!isPreview)
+	{
+		<script src="/js/wms.js" defer></script>
+	}
+</body>
+</html>

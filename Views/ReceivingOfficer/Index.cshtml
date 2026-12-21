@@ -1,0 +1,124 @@
+@{
+	Layout = null;
+}
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Receiving Officer Dashboard - Warehouse Management System</title>
+	<link rel="stylesheet" href="/css/receiving-dashboard.css?v=1" />
+</head>
+<body class="receiving-page">
+	<div class="receiving-dashboard" id="receiving-dashboard">
+		<aside class="receiving-sidebar">
+			<a class="receiving-brand" href="/receiving-officer">Warehouse<br />Management System</a>
+			<nav class="receiving-nav" aria-label="Receiving Officer navigation">
+				<a href="/receiving-officer" class="active">Dashboard</a>
+				<a href="#create-receipt">Create Goods Receipt</a>
+				<a href="#receipt-list">Receipt List</a>
+				<a href="#receipt-items-section">Receipt Items</a>
+				<a href="#suppliers">Suppliers</a>
+				<a href="#stock">Stock</a>
+				<a href="#reports">Reports</a>
+			</nav>
+			<div class="receiving-sidebar-bottom">
+				<form method="post" action="/account/logout">
+					@Html.AntiForgeryToken()
+					<button type="submit">Logout</button>
+				</form>
+			</div>
+		</aside>
+
+		<main class="receiving-main">
+			<header class="receiving-topbar">
+				<h1>Receiving Officer Dashboard</h1>
+				<div class="receiving-user">@User.Identity?.Name<span>Receiving Officer</span></div>
+			</header>
+
+			<div class="receiving-content">
+				<div class="receiving-toolbar">
+					<p id="status" class="receiving-status" role="status" aria-live="polite">Loading dashboard...</p>
+					<button class="receiving-refresh" type="button" data-refresh="receivingDashboard">Refresh dashboard</button>
+				</div>
+
+				<section class="receiving-stats" aria-label="Goods receipt summary">
+					<article class="receiving-stat receiving-stat-blue"><h2>Total Receipts</h2><strong id="receipt-total-count">—</strong></article>
+					<article class="receiving-stat receiving-stat-green"><h2>Pending Receipts</h2><strong id="receipt-pending-count">—</strong></article>
+					<article class="receiving-stat receiving-stat-yellow"><h2>Received Today</h2><strong id="receipt-today-count">—</strong></article>
+					<article class="receiving-stat receiving-stat-red"><h2>Total Quantity Received</h2><strong id="receipt-total-quantity">—</strong></article>
+				</section>
+
+				<section class="receiving-overview-grid" aria-label="Receipt overview">
+					<article class="receiving-panel">
+						<div class="receiving-panel-heading"><h2>Recent Goods Receipts</h2><a href="#receipt-list">View all</a></div>
+						<div class="receiving-table-wrap"><table class="receiving-table">
+							<thead><tr><th>No.</th><th>Receipt No.</th><th>Supplier</th><th>Quantity</th><th>Status</th></tr></thead>
+							<tbody id="receipt-recent"></tbody>
+						</table></div>
+					</article>
+					<article class="receiving-panel">
+						<div class="receiving-panel-heading"><h2>Pending Receipts</h2><a href="#receipt-list">View list</a></div>
+						<div class="receiving-table-wrap"><table class="receiving-table">
+							<thead><tr><th>No.</th><th>Receipt No.</th><th>Supplier</th><th>Quantity</th></tr></thead>
+							<tbody id="receipt-pending"></tbody>
+						</table></div>
+					</article>
+				</section>
+
+				<section class="receiving-panel receiving-section" id="create-receipt">
+					<div class="receiving-panel-heading"><h2>Create Goods Receipt</h2></div>
+					<p class="receiving-help">New receipts are submitted for Manager approval. Stock changes only after approval.</p>
+					<form id="receipt-form" class="receiving-form">
+						<label>Receipt number <input name="receiptNumber" autocomplete="off" required /></label>
+						<label>Supplier <select name="supplierId" required><option value="">Loading suppliers...</option></select></label>
+						<label>Product <select name="productId" required><option value="">Loading products...</option></select></label>
+						<label>Quantity <input name="quantity" type="number" min="1" step="1" value="1" required /></label>
+						<div class="receiving-form-actions"><button type="submit">Submit Pending Receipt</button><button type="reset" class="secondary">Clear</button></div>
+					</form>
+				</section>
+
+				<section class="receiving-panel receiving-section" id="receipt-list">
+					<div class="receiving-panel-heading"><h2>Receipt List</h2><button type="button" data-refresh="receipts">Refresh receipts</button></div>
+					<div class="receiving-table-wrap"><table class="receiving-table">
+						<thead><tr><th>ID</th><th>Receipt No.</th><th>Supplier</th><th>Date</th><th>Items</th><th>Status</th></tr></thead>
+						<tbody id="receipts"></tbody>
+					</table></div>
+				</section>
+
+				<section class="receiving-panel receiving-section" id="receipt-items-section">
+					<div class="receiving-panel-heading"><h2>Receipt Items</h2></div>
+					<div class="receiving-table-wrap"><table class="receiving-table">
+						<thead><tr><th>Date</th><th>Receipt No.</th><th>Supplier</th><th>Product</th><th>Quantity</th><th>Status</th></tr></thead>
+						<tbody id="receipt-items"></tbody>
+					</table></div>
+				</section>
+
+				<section class="receiving-panel receiving-section" id="suppliers">
+					<div class="receiving-panel-heading"><h2>Active Suppliers</h2><button type="button" data-refresh="suppliers">Refresh suppliers</button></div>
+					<div class="receiving-table-wrap"><table class="receiving-table">
+						<thead><tr><th>Supplier</th><th>Contact Person</th><th>Email</th><th>Phone</th></tr></thead>
+						<tbody id="receiving-suppliers"></tbody>
+					</table></div>
+				</section>
+
+				<section class="receiving-panel receiving-section" id="stock">
+					<div class="receiving-panel-heading"><h2>Current Stock</h2><button type="button" data-refresh="stocks">Refresh stock</button></div>
+					<div class="receiving-table-wrap"><table class="receiving-table">
+						<thead><tr><th>Product</th><th>SKU</th><th>Available Quantity</th><th>Last Updated</th></tr></thead>
+						<tbody id="receiving-stocks"></tbody>
+					</table></div>
+				</section>
+
+				<section class="receiving-panel receiving-section" id="reports">
+					<div class="receiving-panel-heading"><h2>Receiving Summary</h2></div>
+					<p class="receiving-help">Only approved receipt quantities are included in received totals.</p>
+					<div class="receiving-report-summary" id="receipt-report-summary">Receipt totals will appear after dashboard data loads.</div>
+				</section>
+			</div>
+		</main>
+	</div>
+	<script src="/js/wms.js" defer></script>
+	<script src="/js/receiving-dashboard.js" defer></script>
+</body>
+</html>

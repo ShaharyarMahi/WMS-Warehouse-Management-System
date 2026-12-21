@@ -1,0 +1,81 @@
+@{
+	Layout = null;
+}
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>User Management - Warehouse Management System</title>
+	<link rel="stylesheet" href="/css/admin-dashboard.css?v=4" />
+</head>
+<body class="admin-page">
+	<div class="admin-dashboard">
+		<aside class="admin-sidebar">
+			<a class="admin-brand" href="/admin">Warehouse<br />Management System</a>
+			<nav class="admin-nav" aria-label="Admin navigation">
+				<a href="/admin">Dashboard</a>
+				<a href="/admin/users#users-section">Users</a>
+				<a href="#roles">Roles &amp; Permissions</a>
+				<a href="/admin#products-section">Products</a>
+				<a href="/admin#categories-section">Categories</a>
+				<a href="/admin#suppliers-section">Suppliers</a>
+			</nav>
+			<div class="admin-sidebar-bottom">
+				<form method="post" action="/account/logout">
+					@Html.AntiForgeryToken()
+					<button type="submit">Logout</button>
+				</form>
+			</div>
+		</aside>
+
+		<main class="admin-main">
+			<header class="admin-topbar">
+				<h1>User Management</h1>
+				<div class="admin-account">@User.Identity?.Name <span>Admin</span></div>
+			</header>
+
+			<div class="admin-content">
+				<p class="admin-status">Create accounts, assign roles, or update access.</p>
+				<p id="user-status" class="admin-status" role="status" aria-live="polite"></p>
+
+				<section class="admin-panel admin-management-panel">
+					<div class="admin-panel-heading">
+						<h2>Create User</h2>
+						<a href="/admin">Back to Dashboard</a>
+					</div>
+					<p class="admin-help-text">New users must change their temporary password when they first sign in.</p>
+					<form id="user-form" class="admin-form">
+						<label>Name <input name="fullName" autocomplete="name" required /></label>
+						<label>Employee code <input name="employeeCode" required /></label>
+						<label>Email <input name="email" type="email" autocomplete="email" required /></label>
+						<label id="roles">Role
+							<select name="role" required>
+								<option value="">Select role</option>
+								<option>Admin</option>
+								<option>Manager</option>
+								<option>Receiving Officer</option>
+								<option>Dispatch Officer</option>
+							</select>
+						</label>
+						<label>Temporary password <input name="temporaryPassword" type="password" autocomplete="new-password" minlength="8" required /></label>
+						<div class="admin-form-actions"><button type="submit">Create user</button></div>
+					</form>
+				</section>
+
+				<section class="admin-panel admin-management-panel" id="users-section">
+					<div class="admin-panel-heading"><h2>System Users</h2></div>
+					<div class="admin-table-wrap">
+						<table class="admin-table">
+							<thead><tr><th>Name</th><th>Employee code</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
+							<tbody id="users"></tbody>
+						</table>
+					</div>
+				</section>
+			</div>
+		</main>
+	</div>
+	<script src="/js/users.js" defer></script>
+	<script src="/js/admin-navigation.js" defer></script>
+</body>
+</html>

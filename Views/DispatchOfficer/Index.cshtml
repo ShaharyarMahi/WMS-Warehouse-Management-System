@@ -1,0 +1,114 @@
+@{
+	Layout = null;
+}
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Dispatch Officer Dashboard - Warehouse Management System</title>
+	<link rel="stylesheet" href="/css/dispatch-dashboard.css?v=1" />
+</head>
+<body class="dispatch-page">
+	<div class="dispatch-dashboard" id="dispatch-dashboard">
+		<aside class="dispatch-sidebar">
+			<a class="dispatch-brand" href="/dispatch-officer">Warehouse<br />Management System</a>
+			<nav class="dispatch-nav" aria-label="Dispatch Officer navigation">
+				<a href="/dispatch-officer" class="active">Dashboard</a>
+				<a href="#create-dispatch">Create Dispatch</a>
+				<a href="#dispatch-list">Dispatch List</a>
+				<a href="#dispatch-items">Dispatch Items</a>
+				<a href="#stock">Stock</a>
+				<a href="#reports">Reports</a>
+			</nav>
+			<div class="dispatch-sidebar-bottom">
+				<form method="post" action="/account/logout">
+					@Html.AntiForgeryToken()
+					<button type="submit">Logout</button>
+				</form>
+			</div>
+		</aside>
+
+		<main class="dispatch-main">
+			<header class="dispatch-topbar">
+				<h1>Dispatch Officer Dashboard</h1>
+				<div class="dispatch-user">@User.Identity?.Name <span>Dispatch Officer</span></div>
+			</header>
+
+			<div class="dispatch-content">
+				<p id="status" class="dispatch-status" role="status">Loading dashboard...</p>
+				<button class="dispatch-refresh" type="button" data-refresh="dispatches">Refresh dashboard</button>
+
+				<section class="dispatch-stats" aria-label="Dispatch summary">
+					<article class="dispatch-stat dispatch-stat-blue"><h2>Total Dispatches</h2><strong id="dispatch-total-count">—</strong></article>
+					<article class="dispatch-stat dispatch-stat-green"><h2>Pending Dispatches</h2><strong id="dispatch-pending-count">—</strong></article>
+					<article class="dispatch-stat dispatch-stat-yellow"><h2>Dispatched Today</h2><strong id="dispatch-today-count">—</strong></article>
+					<article class="dispatch-stat dispatch-stat-red"><h2>Total Quantity Dispatched</h2><strong id="dispatch-total-quantity">—</strong></article>
+				</section>
+
+				<section class="dispatch-overview-grid">
+					<article class="dispatch-panel">
+						<div class="dispatch-panel-heading"><h2>Recent Dispatches</h2><a href="#dispatch-list">View all</a></div>
+						<div class="dispatch-table-wrap"><table class="dispatch-table">
+							<thead><tr><th>No.</th><th>Dispatch No.</th><th>Destination</th><th>Quantity</th><th>Status</th></tr></thead>
+							<tbody id="dispatch-recent"></tbody>
+						</table></div>
+					</article>
+					<article class="dispatch-panel">
+						<div class="dispatch-panel-heading"><h2>Pending Dispatches</h2><a href="#dispatch-list">View list</a></div>
+						<div class="dispatch-table-wrap"><table class="dispatch-table">
+							<thead><tr><th>No.</th><th>Dispatch No.</th><th>Destination</th><th>Quantity</th></tr></thead>
+							<tbody id="dispatch-pending"></tbody>
+						</table></div>
+					</article>
+				</section>
+
+				<section class="dispatch-panel dispatch-section" id="create-dispatch">
+					<div class="dispatch-panel-heading"><h2>Create Dispatch</h2></div>
+					<p class="dispatch-help">Created dispatches stay pending until a Manager approves them. Stock is reduced only after approval.</p>
+					<form id="dispatch-form" class="dispatch-form">
+						<label>Dispatch number <input name="dispatchNumber" autocomplete="off" required /></label>
+						<label>Recipient / destination <input name="recipientName" required /></label>
+						<label>Recipient address <input name="recipientAddress" /></label>
+						<label>Product <select name="productId" required><option value="">Loading products...</option></select></label>
+						<label>Quantity <input name="quantity" type="number" min="1" value="1" required /></label>
+						<div class="dispatch-form-actions"><button type="submit">Create Pending Dispatch</button><button type="reset" class="secondary">Clear</button></div>
+					</form>
+				</section>
+
+				<section class="dispatch-panel dispatch-section" id="dispatch-list">
+					<div class="dispatch-panel-heading"><h2>Dispatch List</h2><button type="button" data-refresh="dispatches">Refresh dispatches</button></div>
+					<div class="dispatch-table-wrap"><table class="dispatch-table">
+						<thead><tr><th>ID</th><th>Dispatch No.</th><th>Destination</th><th>Items</th><th>Date</th><th>Status</th></tr></thead>
+						<tbody id="dispatches"></tbody>
+					</table></div>
+				</section>
+
+				<section class="dispatch-panel dispatch-section" id="dispatch-items">
+					<div class="dispatch-panel-heading"><h2>Dispatch Items</h2></div>
+					<div class="dispatch-table-wrap"><table class="dispatch-table">
+						<thead><tr><th>Date</th><th>Dispatch No.</th><th>Product</th><th>Quantity</th><th>Status</th></tr></thead>
+						<tbody id="dispatch-item-rows"></tbody>
+					</table></div>
+				</section>
+
+				<section class="dispatch-panel dispatch-section" id="stock">
+					<div class="dispatch-panel-heading"><h2>Current Stock</h2><button type="button" data-refresh="stocks">Refresh stock</button></div>
+					<div class="dispatch-table-wrap"><table class="dispatch-table">
+						<thead><tr><th>Product</th><th>SKU</th><th>Available Quantity</th><th>Last Updated</th></tr></thead>
+						<tbody id="stocks"></tbody>
+					</table></div>
+				</section>
+
+				<section class="dispatch-panel dispatch-section" id="reports">
+					<div class="dispatch-panel-heading"><h2>Dispatch Summary</h2></div>
+					<p class="dispatch-help">Totals include approved dispatches only. Pending dispatches have not changed stock.</p>
+					<div class="dispatch-report-summary" id="dispatch-report-summary">Dispatch totals update when you refresh the dashboard.</div>
+				</section>
+			</div>
+		</main>
+	</div>
+	<script src="/js/wms.js" defer></script>
+	<script src="/js/dispatch-dashboard.js" defer></script>
+</body>
+</html>

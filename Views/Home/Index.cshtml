@@ -1,0 +1,11 @@
+@if (User.Identity?.IsAuthenticated == true)
+{
+	<h2>Welcome, @User.Identity.Name</h2>
+	<p>Open your workspace using the links available for your role.</p>
+}
+else
+{
+	<h2>Sign in to the warehouse system</h2>
+	<p><a href="/account/login">Sign in</a> using the account supplied by your administrator.</p>
+	<p>During initial setup, configure the bootstrap administrator credentials using the instructions in the project run notes.</p>
+}
