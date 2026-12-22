@@ -1,1 +1,0 @@
-# WMS - Warehouse Management System
